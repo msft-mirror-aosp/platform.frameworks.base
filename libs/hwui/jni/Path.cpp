@@ -80,6 +80,17 @@ public:
         obj->rMoveTo(dx, dy);
     }
 
+    // rMoveTo as implemented by Skia through Android S (API 32): the offset is
+    // relative to the last point, which after close() is the last vertex of the
+    // closed contour rather than its starting point. The bundled Skia has the
+    // newer behavior (https://skia-review.googlesource.com/c/skia/+/436477).
+    static void rMoveToS(JNIEnv* env, jclass clazz, jlong objHandle, jfloat dx, jfloat dy) {
+        SkPath* obj = reinterpret_cast<SkPath*>(objHandle);
+        SkPoint pt;
+        obj->getLastPt(&pt);
+        obj->moveTo(pt.fX + dx, pt.fY + dy);
+    }
+
     static void lineTo__FF(JNIEnv* env, jclass clazz, jlong objHandle, jfloat x, jfloat y) {
         SkPath* obj = reinterpret_cast<SkPath*>(objHandle);
         obj->lineTo(x, y);
@@ -543,6 +554,7 @@ static const JNINativeMethod methods[] = {
         {"nIncReserve", "(JI)V", (void*)SkPathGlue::incReserve},
         {"nMoveTo", "(JFF)V", (void*)SkPathGlue::moveTo__FF},
         {"nRMoveTo", "(JFF)V", (void*)SkPathGlue::rMoveTo},
+        {"nRMoveToS", "(JFF)V", (void*)SkPathGlue::rMoveToS},
         {"nLineTo", "(JFF)V", (void*)SkPathGlue::lineTo__FF},
         {"nRLineTo", "(JFF)V", (void*)SkPathGlue::rLineTo},
         {"nQuadTo", "(JFFFF)V", (void*)SkPathGlue::quadTo__FFFF},
